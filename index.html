@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chinstein - Chinese Learning Prototype</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #1f2937;
+      --card: #111827;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.08);
+      --accent-strong: #22c55e;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2933;
+      --danger: #f97373;
+      --warning: #fbbf24;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.7);
+      --radius-lg: 18px;
+      --radius-full: 999px;
+      --nav-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top left, #1d283a 0, #020617 55%);
+      color: var(--text-main);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* NAVBAR */
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      background: linear-gradient(
+        to right,
+        rgba(15, 23, 42, 0.92),
+        rgba(15, 23, 42, 0.78)
+      );
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      gap: 1.5rem;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 20% 20%, #22c55e, #16a34a 48%, #065f46);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.6),
+                  0 10px 30px rgba(34, 197, 94, 0.4);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-size: 1.05rem;
+    }
+
+    .brand-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-link {
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.18s ease-out;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      background: rgba(15, 118, 110, 0.2);
+    }
+
+    .nav-link.active {
+      color: #ecfeff;
+      border-color: rgba(34, 197, 94, 0.75);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .nav-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .pill {
+      padding: 0.25rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: radial-gradient(circle at top left, #1f2937, #020617);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--text-muted);
+    }
+
+    .pill-strong {
+      border-color: rgba(34, 197, 94, 0.8);
+      background: radial-gradient(circle at top left, #22c55e, #22c55e 18%, #064e3b 68%);
+      color: #ecfeff;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.45);
+    }
+
+    .pill-label {
+      opacity: 0.7;
+    }
+
+    .pill-value {
+      font-weight: 600;
+    }
+
+    /* LAYOUT */
+
+    main {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 26px;
+      padding: 1.25rem 1.35rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(34, 197, 94, 0.16), transparent 54%),
+        radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.18), transparent 55%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.3rem;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      width: fit-content;
+    }
+
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.3);
+    }
+
+    .hero-title {
+      font-size: clamp(1.7rem, 2.5vw, 2.05rem);
+      font-weight: 750;
+      letter-spacing: 0.01em;
+      margin-top: 0.35rem;
+      line-height: 1.2;
+    }
+
+    .hero-title span.ch {
+      font-family: "SF Pro Display", system-ui, sans-serif;
+      font-weight: 800;
+      color: #bbf7d0;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-subtitle {
+      margin-top: 0.6rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 32rem;
+    }
+
+    .hero-subtitle strong {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .hero-cta-row {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 0.65rem 1.35rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+        background 0.12s ease-out, opacity 0.12s ease-out;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at top left, #22c55e, #15803d);
+      color: #ecfeff;
+      box-shadow: 0 12px 30px rgba(34, 197, 94, 0.5);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(34, 197, 94, 0.65);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 1);
+      color: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+      font-size: 0.76rem;
+      margin-top: 0.6rem;
+    }
+
+    .meta-item {
+      padding: 0.4rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-weight: 600;
+    }
+
+    .hero-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .hero-note em {
+      color: #e5e7eb;
+      font-style: normal;
+    }
+
+    .hero-card-secondary {
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: radial-gradient(circle at top, #020617 0, #020617 34%, #020617);
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 1.1rem;
+      gap: 1rem;
+    }
+
+    .secondary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .secondary-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .badge-soft {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      font-size: 0.75rem;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+    }
+
+    .daily-card {
+      margin-top: 0.4rem;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 0.9rem 0.95rem;
+      background: radial-gradient(circle at top left, #111827, #020617);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .character-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 20% 20%, #4ade80, #22c55e, #065f46);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #022c22;
+      box-shadow: 0 14px 35px rgba(34, 197, 94, 0.7);
+    }
+
+    .char-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .char-heading {
+      font-size: 1rem;
+      font-weight: 650;
+    }
+
+    .char-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .char-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .tag {
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .checklist {
+      list-style: none;
+      margin-top: 0.4rem;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      color: var(--text-muted);
+    }
+
+    .checklist li span {
+      margin-right: 0.35rem;
+    }
+
+    .secondary-footer {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.3rem;
+    }
+
+    .mini-card {
+      border-radius: 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.4);
+      padding: 0.7rem 0.8rem;
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .mini-card strong {
+      font-size: 0.82rem;
+    }
+
+    /* PAGE SECTIONS */
+
+    .page-sections {
+      margin-top: 0.4rem;
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.1fr);
+      gap: 1.25rem;
+      align-items: flex-start;
+    }
+
+    .page-section {
+      border-radius: var(--radius-lg);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      padding: 1rem 1.1rem 1.1rem;
+      display: none;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.66);
+      min-height: 310px;
+    }
+
+    .page-section.active {
+      display: block;
+      animation: fadeIn 0.26s ease-out;
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 650;
+    }
+
+    .section-caption {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr);
+      gap: 0.85rem;
+    }
+
+    .card {
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, #020617, #020617);
+      border: 1px solid var(--border-subtle);
+      padding: 0.85rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .card-title {
+      font-weight: 600;
+    }
+
+    .pill-soft {
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .card-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .card-list li::before {
+      content: "•";
+      margin-right: 0.4rem;
+      color: var(--accent-strong);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    /* Daily / Animation / Quiz layout */
+
+    .daily-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 0.8rem;
+      align-items: stretch;
+    }
+
+    .fake-player {
+      border-radius: 16px;
+      background: linear-gradient(135deg, #020617, #020617);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.82rem;
+    }
+
+    .fake-screen {
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: radial-gradient(circle at 20% 0%, #22c55e, #0ea5e9 40%, #020617);
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #ecfeff;
+      text-shadow: 0 6px 18px rgba(15, 23, 42, 0.9);
+    }
+
+    .fake-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .play-pill {
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      cursor: pointer;
+      transition: background 0.15s ease-out, transform 0.08s ease-out;
+    }
+
+    .play-pill:hover {
+      background: rgba(15, 23, 42, 0.95);
+      transform: translateY(-0.5px);
+    }
+
+    .play-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+    }
+
+    .quiz {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .quiz-question {
+      margin-top: 0.1rem;
+    }
+
+    .quiz-question strong {
+      font-size: 0.84rem;
+    }
+
+    .quiz-options {
+      list-style: none;
+      margin-top: 0.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      font-size: 0.8rem;
+    }
+
+    .quiz-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+    }
+
+    .quiz-result {
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      min-height: 1.1rem;
+    }
+
+    .quiz-result.good {
+      color: #bbf7d0;
+    }
+
+    .quiz-result.bad {
+      color: #fecaca;
+    }
+
+    /* Profile / Leaderboard */
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+      gap: 0.85rem;
+    }
+
+    .progress-ring {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 8px solid rgba(31, 41, 55, 1);
+      border-top-color: #22c55e;
+      border-right-color: #22c55e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 0.8rem;
+    }
+
+    .progress-inner {
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .progress-inner strong {
+      font-size: 1rem;
+      display: block;
+    }
+
+    .profile-main {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #22c55e, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #022c22;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.82rem;
+    }
+
+    .profile-info strong {
+      font-size: 0.9rem;
+    }
+
+    .badge-grid {
+      margin-top: 0.4rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+
+    .badge {
+      border-radius: 10px;
+      background: radial-gradient(circle at 20% 0, #22c55e, #065f46);
+      font-size: 0.7rem;
+      padding: 0.35rem 0.25rem;
+      text-align: center;
+      color: #ecfeff;
+      border: 1px solid rgba(34, 197, 94, 0.8);
+    }
+
+    .badge.locked {
+      background: rgba(15, 23, 42, 1);
+      color: var(--text-muted);
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 0.3rem;
+    }
+
+    .leaderboard-table th,
+    .leaderboard-table td {
+      padding: 0.45rem 0.45rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .leaderboard-table th {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .leaderboard-table tr:nth-child(odd) td {
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .leaderboard-table tr:nth-child(even) td {
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .leaderboard-table tr.me td {
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .rank-pill {
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.7rem;
+      display: inline-block;
+    }
+
+    /* SIDEBAR PANEL */
+
+    .side-panel {
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at top left, #020617, #020617);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      padding: 0.9rem 0.95rem;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.7);
+    }
+
+    .side-heading {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .side-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.1rem;
+    }
+
+    .side-chip {
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .side-section-title {
+      margin-top: 0.4rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .side-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-top: 0.2rem;
+    }
+
+    .side-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .side-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.95);
+    }
+
+    .side-footer {
+      margin-top: 0.5rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* FOOTER */
+
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 0.6rem 1.5rem 1.4rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    footer span {
+      opacity: 0.8;
+    }
+
+    footer strong {
+      color: #e5e7eb;
+    }
+
+    /* ANIMATIONS & RESPONSIVE */
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .page-sections {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav {
+        padding-inline: 1rem;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .profile-grid,
+      .daily-layout,
+      .two-column {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .badge-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      footer {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 520px) {
+      main {
+        padding-inline: 1rem;
+      }
+      .hero-card,
+      .hero-card-secondary {
+        padding-inline: 1rem;
+      }
+      .hero-meta {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER / NAV -->
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <div class="logo-badge">龙</div>
+        <div class="brand">
+          <div class="brand-title">Chinstein</div>
+          <div class="brand-subtitle">Chinese learning through culture</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <div class="nav-link active" data-section="home">Home</div>
+        <div class="nav-link" data-section="daily">Daily Character</div>
+        <div class="nav-link" data-section="profile">Profile</div>
+        <div class="nav-link" data-section="leaderboard">Leaderboard</div>
+      </nav>
+      <div class="nav-stats">
+        <div class="pill-strong pill">
+          <span class="pill-label">Points</span>
+          <span class="pill-value" id="nav-points">120</span>
+        </div>
+        <div class="pill">
+          <span class="pill-label">Streak</span>
+          <span class="pill-value"><span id="nav-streak">3</span> days</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-card">
+        <div class="hero-inner">
+          <div>
+            <div class="eyebrow">
+              <span class="eyebrow-dot"></span>
+              Usability + Engagement prototype
+            </div>
+            <h1 class="hero-title">
+              Turn <span class="ch">汉字</span> into stories your users want to come back to.
+            </h1>
+            <p class="hero-subtitle">
+              Chinstein is a web prototype that helps teens learn Chinese through
+              <strong>daily characters, short animations, quizzes, badges</strong> and a light-weight leaderboard.
+              This page is built so you can <strong>live demo</strong> the HCI project in class.
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary" id="hero-start">
+                Start today’s lesson
+                <span>→</span>
+              </button>
+              <button class="btn btn-ghost" id="hero-tour">
+                Quick tour of key screens
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="hero-meta">
+              <div class="meta-item">
+                <span class="meta-label">E metric</span>
+                <span class="meta-value">Engagement</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Target users</span>
+                <span class="meta-value">Students &amp; teens</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Prototype</span>
+                <span class="meta-value">Hi-fi clickable</span>
+              </div>
+            </div>
+            <p class="hero-note">
+              Use this page to <em>walk classmates through</em> the user journey:
+              onboarding → daily character → animation → quiz → profile → leaderboard.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card-secondary">
+        <div class="secondary-header">
+          <div>
+            <div class="secondary-title">Today’s challenge</div>
+            <div class="section-caption">Dashboard preview — what a learner sees</div>
+          </div>
+          <div class="badge-soft">Beginner · Level 3</div>
+        </div>
+
+        <div class="daily-card">
+          <div class="character-badge">龙</div>
+          <div class="char-meta">
+            <div class="char-heading">Long — “Dragon”</div>
+            <div class="char-sub">
+              A legendary creature in Chinese culture that symbolizes power and good luck.
+            </div>
+            <div class="char-tags">
+              <span class="tag">Pinyin: lóng</span>
+              <span class="tag">HSK 2</span>
+              <span class="tag">Culture card</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="checklist">
+          <li><span>①</span>Watch a short “dragon” animation</li>
+          <li><span>②</span>Answer a 3-question quiz</li>
+          <li><span>③</span>Check your badges &amp; leaderboard rank</li>
+        </ul>
+
+        <div class="secondary-footer">
+          <div class="mini-card">
+            <strong>Engagement hook</strong>
+            <div>Micro tasks, visible streak, and instant feedback after every correct answer.</div>
+          </div>
+          <div class="mini-card">
+            <strong>Class demo tip</strong>
+            <div>Click “Start today’s lesson” above and narrate as if you were Lily, a teen learner.</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- PAGE SECTIONS -->
+    <section class="page-sections">
+      <!-- LEFT: main changing content -->
+      <section class="page-section active" id="section-home">
+        <div class="section-title-row">
+          <h2 class="section-title">Home · Dashboard</h2>
+          <p class="section-caption">
+            Small, guided steps so learners always know “what to do next”.
+          </p>
+        </div>
+
+        <div class="two-column">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Task list for today</span>
+              <span class="pill-soft">3 micro tasks</span>
+            </div>
+            <ul class="card-list">
+              <li>Learn the character <strong>“龙 (lóng)”</strong> with meaning and pronunciation.</li>
+              <li>Watch a <strong>30-second animation</strong> connecting the character to a cultural story.</li>
+              <li>Complete a <strong>3-question quiz</strong> and earn extra points for your streak.</li>
+            </ul>
+            <p class="hint">
+              During the presentation, you can say:
+              “A typical session is just 3–5 minutes so students can use it between classes.”
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Why this supports engagement (E)</span>
+              <span class="pill-soft">HCI perspective</span>
+            </div>
+            <ul class="card-list">
+              <li><strong>Clear goals</strong> (today’s checklist) reduce friction and decision fatigue.</li>
+              <li><strong>Immediate feedback</strong> via points and badges after each action.</li>
+              <li><strong>Short sessions</strong> match teen attention spans and busy schedules.</li>
+            </ul>
+            <p class="hint">
+              This maps to “Engage” in our worksheet: time-on-task, return rate, and feature usage.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="section-daily">
+        <div class="section-title-row">
+          <h2 class="section-title">Daily Character · Animation · Quiz</h2>
+          <p class="section-caption">
+            Core learning loop: see · understand · apply.
+          </p>
+        </div>
+
+        <div class="daily-layout">
+          <!-- Character & animation -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Daily character: 龙</span>
+              <span class="pill-soft">Step 1 · Character card</span>
+            </div>
+            <p>
+              On this screen, the learner focuses on one character at a time. We show
+              the character, pinyin, tone, English meaning, and a tiny culture fact.
+            </p>
+            <ul class="card-list">
+              <li><strong>Character:</strong> 龙</li>
+              <li><strong>Pinyin:</strong> lóng (2nd tone)</li>
+              <li><strong>Meaning:</strong> dragon · a symbol of power and good luck.</li>
+            </ul>
+            <p class="hint">
+              You can say: “Instead of a long word list, Chinstein surfaces one ‘hero character’ per day.”
+            </p>
+
+            <div class="fake-player" style="margin-top:0.5rem;">
+              <div class="fake-screen" id="fake-screen">Dragon Story · 0:30</div>
+              <div class="fake-controls">
+                <div class="play-pill" id="play-toggle">
+                  <div class="play-circle">▶</div>
+                  <span id="play-label">Play animation (demo)</span>
+                </div>
+                <div>“龙” appears whenever the creature shows up in the story.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiz -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Quick quiz</span>
+              <span class="pill-soft">Step 2 · Earn points</span>
+            </div>
+            <form id="quiz-form" class="quiz">
+              <div class="quiz-question">
+                <strong>1. What does the character “龙” mainly mean?</strong>
+                <ul class="quiz-options">
+                  <li>
+                    <label>
+                      <input type="radio" name="q1" value="a" />
+                      A) Tiger
+                    </label>
+                  </li>
+                  <li>
+                    <label>
+                      <input type="radio" name="q1" value="b" />
+                      B) Dragon
+                    </label>
+                  </li>
+                  <li>
+                    <label>
+                      <input type="radio" name="q1" value="c" />
+                      C) Phoenix
+                    </label>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="quiz-question">
+                <strong>2. In our story, what does “龙” usually symbolize?</strong>
+                <ul class="quiz-options">
+                  <li>
+                    <label>
+                      <input type="radio" name="q2" value="a" />
+                      A) Bad luck and storms
+                    </label>
+                  </li>
+                  <li>
+                    <label>
+                      <input type="radio" name="q2" value="b" />
+                      B) Only scary monsters
+                    </label>
+                  </li>
+                  <li>
+                    <label>
+                      <input type="radio" name="q2" value="c" />
+                      C) Power and good luck
+                    </label>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="quiz-question">
+                <strong>3. How long is the animation for the daily character?</strong>
+                <ul class="quiz-options">
+                  <li>
+                    <label>
+                      <input type="radio" name="q3" value="a" />
+                      A) 30 seconds
+                    </label>
+                  </li>
+                  <li>
+                    <label>
+                      <input type="radio" name="q3" value="b" />
+                      B) 3 minutes
+                    </label>
+                  </li>
+                  <li>
+                    <label>
+                      <input type="radio" name="q3" value="c" />
+                      C) 15 minutes
+                    </label>
+                  </li>
+                </ul>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="margin-top:0.4rem;">
+                Submit answers &amp; earn points
+              </button>
+              <div id="quiz-result" class="quiz-result"></div>
+            </form>
+
+            <p class="hint">
+              When you present, you can actually click answers and submit.
+              The points at the top of the page will increase if the learner does well.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="section-profile">
+        <div class="section-title-row">
+          <h2 class="section-title">Profile · Badges · Streak</h2>
+          <p class="section-caption">
+            Making progress visible so learners feel proud and keep coming back.
+          </p>
+        </div>
+
+        <div class="profile-grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Progress overview</span>
+              <span class="pill-soft">Motivation layer</span>
+            </div>
+            <div class="profile-main">
+              <div class="progress-ring">
+                <div class="progress-inner">
+                  <strong id="profile-level">Lv. 3</strong>
+                  <span id="profile-progress">60% to next level</span>
+                </div>
+              </div>
+              <div class="profile-info">
+                <div><strong id="profile-name">Lily Zhang</strong></div>
+                <div>Beginner learner · loves culture &amp; stories</div>
+                <div>
+                  <span style="opacity:0.75;">Total points: </span>
+                  <span id="profile-points">120</span>
+                </div>
+                <div>
+                  <span style="opacity:0.75;">Streak: </span>
+                  <span id="profile-streak">3 days</span>
+                </div>
+              </div>
+            </div>
+            <p class="hint">
+              In a future version, these numbers would be tracked from real usage data;
+              for the HCI project this prototype shows the intended information layout.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Badges</span>
+              <span class="pill-soft">Collectible micro rewards</span>
+            </div>
+            <p>
+              Badges give students a “small win” every time they complete a meaningful milestone.
+            </p>
+            <div class="badge-grid">
+              <div class="badge">First character · “龙”</div>
+              <div class="badge">3-day streak</div>
+              <div class="badge">Quiz score ≥ 80%</div>
+              <div class="badge locked">Mid-Autumn story</div>
+              <div class="badge locked">10-day streak</div>
+              <div class="badge locked">Culture explorer</div>
+              <div class="badge locked">HSK Level 2 pack</div>
+              <div class="badge locked">Invite a friend</div>
+            </div>
+            <p class="hint">
+              You can highlight how this supports engagement: visual progress, unlockable content,
+              and goals beyond just grades.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section" id="section-leaderboard">
+        <div class="section-title-row">
+          <h2 class="section-title">Leaderboard · Light competition</h2>
+          <p class="section-caption">
+            Friendly comparison for students who enjoy a bit of competition.
+          </p>
+        </div>
+
+        <div class="two-column">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Weekly “New learner” board</span>
+              <span class="pill-soft">Opt-in only</span>
+            </div>
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Student</th>
+                  <th>Points</th>
+                  <th>Streak</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="rank-pill">1</span></td>
+                  <td>Mia</td>
+                  <td>210</td>
+                  <td>5 days</td>
+                </tr>
+                <tr class="me">
+                  <td><span class="rank-pill">2</span></td>
+                  <td id="lb-me-name">Lily (you)</td>
+                  <td id="lb-me-points">180</td>
+                  <td><span id="lb-me-streak">4 days</span></td>
+                </tr>
+                <tr>
+                  <td><span class="rank-pill">3</span></td>
+                  <td>Ethan</td>
+                  <td>160</td>
+                  <td>3 days</td>
+                </tr>
+                <tr>
+                  <td><span class="rank-pill">4</span></td>
+                  <td>Aisha</td>
+                  <td>150</td>
+                  <td>3 days</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="hint">
+              In user testing, you could ask learners if they feel motivated or pressured by this,
+              and adjust the design based on feedback.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Design notes for the report</span>
+              <span class="pill-soft">Connect back to theory</span>
+            </div>
+            <ul class="card-list">
+              <li>
+                <strong>Opt-in leaderboard</strong> to avoid forcing competition
+                on users who feel anxious about it.
+              </li>
+              <li>
+                <strong>Separate “new learners” view</strong> so beginners compare
+                with similar peers instead of top experts.
+              </li>
+              <li>
+                <strong>Soft visual style</strong> (no red “fail” labels) to keep the focus on growth.
+              </li>
+            </ul>
+            <p class="hint">
+              These points can go directly into the “Design justification” section of your HCI report.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: side explanation panel -->
+      <aside class="side-panel">
+        <div class="side-heading">How to present this page</div>
+        <div class="side-chip-row">
+          <span class="side-chip">1. Introduce Lily (persona)</span>
+          <span class="side-chip">2. Walk through the daily flow</span>
+          <span class="side-chip">3. Show feedback &amp; rewards</span>
+        </div>
+
+        <div class="side-section-title">User journey (GTA)</div>
+        <ul class="side-list">
+          <li>
+            <span class="side-dot"></span>
+            <span><strong>Goal:</strong> Learn Chinese characters in a fun, low-stress way.</span>
+          </li>
+          <li>
+            <span class="side-dot"></span>
+            <span><strong>Tasks:</strong> complete a daily character, animation, and quiz.</span>
+          </li>
+          <li>
+            <span class="side-dot"></span>
+            <span><strong>Actions:</strong> click through the UI you are demoing now.</span>
+          </li>
+        </ul>
+
+        <div class="side-section-title">Engagement metrics (E)</div>
+        <ul class="side-list">
+          <li>
+            <span class="side-dot"></span>
+            <span>Session length &amp; return rate (how often they come back each week).</span>
+          </li>
+          <li>
+            <span class="side-dot"></span>
+            <span>Usage of daily character, animation, and quiz features.</span>
+          </li>
+          <li>
+            <span class="side-dot"></span>
+            <span>Streaks and badge unlocks over time.</span>
+          </li>
+        </ul>
+
+        <div class="side-footer">
+          Tip: you can scroll only a little during the demo. Most key ideas fit “above the fold”
+          so it’s easy to present on a projector or Zoom.
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>
+      Chinstein prototype · Built for an HCI course project · Focus on <strong>Engage (E)</strong> as the main metric.
+    </span>
+    <span>
+      Demo flow: Home → Daily Character → Profile → Leaderboard. Try submitting the quiz to see points update.
+    </span>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    (function () {
+      let points = 120;
+      let streak = 3;
+
+      const navLinks = document.querySelectorAll(".nav-link");
+      const sections = {
+        home: document.getElementById("section-home"),
+        daily: document.getElementById("section-daily"),
+        profile: document.getElementById("section-profile"),
+        leaderboard: document.getElementById("section-leaderboard"),
+      };
+
+      const navPointsEl = document.getElementById("nav-points");
+      const navStreakEl = document.getElementById("nav-streak");
+      const profilePointsEl = document.getElementById("profile-points");
+      const profileStreakEl = document.getElementById("profile-streak");
+      const lbMePointsEl = document.getElementById("lb-me-points");
+      const lbMeStreakEl = document.getElementById("lb-me-streak");
+
+      function updateStatsDisplay() {
+        navPointsEl.textContent = points;
+        navStreakEl.textContent = streak;
+        profilePointsEl.textContent = points;
+        profileStreakEl.textContent = streak + " days";
+        lbMePointsEl.textContent = points + 60; // leaderboard shows slightly higher
+        lbMeStreakEl.textContent = streak + " days";
+      }
+
+      function showSection(key) {
+        Object.keys(sections).forEach((k) => {
+          sections[k].classList.toggle("active", k === key);
+        });
+        navLinks.forEach((link) => {
+          link.classList.toggle(
+            "active",
+            link.getAttribute("data-section") === key
+          );
+        });
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          const key = link.getAttribute("data-section");
+          if (key && sections[key]) {
+            showSection(key);
+          }
+        });
+      });
+
+      const heroStart = document.getElementById("hero-start");
+      const heroTour = document.getElementById("hero-tour");
+
+      heroStart.addEventListener("click", () => {
+        showSection("daily");
+        window.scrollTo({ top: document.body.clientHeight * 0.18, behavior: "smooth" });
+      });
+
+      heroTour.addEventListener("click", () => {
+        showSection("home");
+        window.scrollTo({ top: document.body.clientHeight * 0.18, behavior: "smooth" });
+      });
+
+      const playToggle = document.getElementById("play-toggle");
+      const playLabel = document.getElementById("play-label");
+      const fakeScreen = document.getElementById("fake-screen");
+      let isPlaying = false;
+      let playTimeout = null;
+
+      playToggle.addEventListener("click", () => {
+        if (!isPlaying) {
+          isPlaying = true;
+          playLabel.textContent = "Playing… (demo)";
+          fakeScreen.textContent = "Dragon Story · playing…";
+          playTimeout = setTimeout(() => {
+            isPlaying = false;
+            playLabel.textContent = "Replay animation (demo)";
+            fakeScreen.textContent = "Dragon Story · 0:30";
+          }, 1500);
+        } else {
+          isPlaying = false;
+          playLabel.textContent = "Play animation (demo)";
+          fakeScreen.textContent = "Dragon Story · 0:30";
+          if (playTimeout) {
+            clearTimeout(playTimeout);
+          }
+        }
+      });
+
+      const quizForm = document.getElementById("quiz-form");
+      const quizResult = document.getElementById("quiz-result");
+      let quizCompletedOnce = false;
+
+      quizForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const answers = { q1: "b", q2: "c", q3: "a" };
+        let score = 0;
+        let total = 0;
+
+        Object.keys(answers).forEach((key) => {
+          const selected = quizForm.querySelector(
+            'input[name="' + key + '"]:checked'
+          );
+          if (selected) {
+            total++;
+            if (selected.value === answers[key]) score++;
+          }
+        });
+
+        if (total < 3) {
+          quizResult.textContent =
+            "Please answer all 3 questions to see your score.";
+          quizResult.className = "quiz-result bad";
+          return;
+        }
+
+        const percent = Math.round((score / 3) * 100);
+
+        if (percent >= 80) {
+          quizResult.textContent =
+            "Nice! You scored " +
+            percent +
+            "% — bonus +20 points added for today’s challenge.";
+          quizResult.className = "quiz-result good";
+
+          if (!quizCompletedOnce) {
+            points += 20;
+            streak += 1;
+            quizCompletedOnce = true;
+          }
+        } else {
+          quizResult.textContent =
+            "You scored " +
+            percent +
+            "%. In the real app, you could review the animation and try again.";
+          quizResult.className = "quiz-result bad";
+        }
+
+        updateStatsDisplay();
+      });
+
+      // Initial sync
+      updateStatsDisplay();
+    })();
+  </script>
+</body>
+</html>
